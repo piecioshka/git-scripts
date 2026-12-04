@@ -19,6 +19,7 @@ A set of `git` subcommands that check, update and push dozens of projects at onc
 
 - 🗂️ **One command for the whole workspace** _(`git projects-status`, `-update`, `-push`, `-diff`, `-daily-status`, `-births`)_
 - ⚡ **Parallel by default** _(4 repositories at a time, `--jobs=N` to change it)_
+- 👀 **Live progress** _(the repositories being handled right now, at the bottom of the terminal)_
 - 🚦 **One readable line per repository** _(`[dirty 3] [ahead 2] name [branch] +41ms`, details indented below)_
 - 🛡️ **Safe updates** _(`pull --ff-only`, dirty, detached and local-only repositories are skipped, never left mid-merge)_
 - 🚀 **Nothing left behind on push** _(every branch and tag, branches without an upstream get one)_
@@ -48,7 +49,7 @@ set -gx PATH $HOME/projects/git-scripts/bin/ $PATH
 
 Commands that walk every repository in a workspace directory.
 
-All `git projects-*` commands (`births`, `daily-status`, `diff`, `push`, `status`, `update`) print the same way: one line per entry, `[labels] name [branch] +Nms`, the details indented below it, `[error] name: message` on stderr and a summary line at the end. `--color=auto|always|never` turns the colors of the script and of Git on or off (`auto` colors a terminal only, unless `NO_COLOR` is set), and a pager or `head` closing the pipe ends them quietly.
+All `git projects-*` commands (`births`, `daily-status`, `diff`, `push`, `status`, `update`) print the same way: one line per entry, `[labels] name [branch] +Nms`, the details indented below it, `[error] name: message` on stderr and a summary line at the end. `--color=auto|always|never` turns the colors of the script and of Git on or off (`auto` colors a terminal only, unless `NO_COLOR` is set), and a pager or `head` closing the pipe ends them quietly. In a terminal, the repositories being handled are named at the bottom with the time they have taken so far; these lines disappear when the work is done.
 
 - `[DEBUG=true] git projects-status [path=./] [--changed] [--color=auto|always|never] [--jobs=N]`
   - Displays the state of all projects in the workspace, `N` repositories at a time (default: 4): `[dirty N]`, `[untracked N]`, `[ahead N]`, `[never pushed N]`, `[detached]`, `[no upstream]`, `[local repo]` or `[clean]`, with the changed files (`git status --short`) and the unpushed branches listed below the repository (a lone ahead branch is not repeated when it is the current one, as its name already stands next to `[ahead N]`).

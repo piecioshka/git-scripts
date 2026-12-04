@@ -4,6 +4,7 @@ const process = require("node:process");
 const { runCommand } = require("../shared/__shared");
 const { isFile } = require("../shared/__filesystem");
 const { listWorkspace, mapAsCompleted } = require("../shared/__workspace");
+const { mapWithProgress } = require("../shared/__progress");
 const {
   COMMON_OPTIONS,
   parseProjectsArgs,
@@ -254,7 +255,8 @@ async function main() {
   applyColorMode(options.color);
   const pathnames = listWorkspace(options.workspacePath || process.cwd());
   const summary = { pushed: 0, nothingToPush: 0, skipped: 0, failures: 0 };
-  await mapAsCompleted(
+  await mapWithProgress(
+    mapAsCompleted,
     pathnames,
     options.jobs,
     describePathname,

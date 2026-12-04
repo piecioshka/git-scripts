@@ -3,6 +3,7 @@
 const process = require("node:process");
 const { formatDate, runCommand } = require("../shared/__shared");
 const { listWorkspace, mapInOrder } = require("../shared/__workspace");
+const { mapWithProgress } = require("../shared/__progress");
 const { isGitWorkingTree, getGitBranchName } = require("../shared/__git");
 const {
   COMMON_OPTIONS,
@@ -85,7 +86,8 @@ async function main() {
   const pathnames = listWorkspace(options.workspacePath || process.cwd());
   const summary = { active: 0, quiet: 0, failures: 0 };
   const lines = { files: 0, added: 0, removed: 0 };
-  await mapInOrder(
+  await mapWithProgress(
+    mapInOrder,
     pathnames,
     options.jobs,
     describePathname,
