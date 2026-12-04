@@ -3,7 +3,7 @@
 const process = require("node:process");
 const { runCommand } = require("../shared/__shared");
 const { isFile } = require("../shared/__filesystem");
-const { listWorkspace, mapInOrder } = require("../shared/__workspace");
+const { listWorkspace } = require("../shared/__workspace");
 const { mapWithProgress } = require("../shared/__progress");
 const {
   COMMON_OPTIONS,
@@ -147,7 +147,6 @@ async function main() {
   const pathnames = listWorkspace(options.workspacePath || process.cwd());
   const summary = { changed: 0, clean: 0, failures: 0 };
   await mapWithProgress(
-    mapInOrder,
     pathnames,
     options.jobs,
     describePathname,

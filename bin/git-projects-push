@@ -3,7 +3,7 @@
 const process = require("node:process");
 const { runCommand } = require("../shared/__shared");
 const { isFile } = require("../shared/__filesystem");
-const { listWorkspace, mapAsCompleted } = require("../shared/__workspace");
+const { listWorkspace } = require("../shared/__workspace");
 const { mapWithProgress } = require("../shared/__progress");
 const {
   COMMON_OPTIONS,
@@ -51,10 +51,6 @@ const PUSH_STATUS = {
 
 let verboseEnabled = false;
 
-// A push runs the pre-push hook, which can take minutes, so the result of
-// every repository is printed as soon as it is done (in the order of
-// completion, not of the workspace).
-//
 // `git push` writes its whole report to stderr, so every command below
 // redirects it into stdout: without that, a successful push would have no
 // output to show under --verbose.
@@ -256,7 +252,6 @@ async function main() {
   const pathnames = listWorkspace(options.workspacePath || process.cwd());
   const summary = { pushed: 0, nothingToPush: 0, skipped: 0, failures: 0 };
   await mapWithProgress(
-    mapAsCompleted,
     pathnames,
     options.jobs,
     describePathname,

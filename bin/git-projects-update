@@ -3,7 +3,7 @@
 const process = require("node:process");
 const { runCommand } = require("../shared/__shared");
 const { isFile } = require("../shared/__filesystem");
-const { listWorkspace, mapAsCompleted } = require("../shared/__workspace");
+const { listWorkspace } = require("../shared/__workspace");
 const { mapWithProgress } = require("../shared/__progress");
 const {
   COMMON_OPTIONS,
@@ -219,10 +219,7 @@ async function main() {
   applyColorMode(options.color);
   const pathnames = listWorkspace(options.workspacePath || process.cwd());
   const summary = { updated: 0, upToDate: 0, skipped: 0, failures: 0 };
-  // One slow repository must not hold back the results of the others, so they
-  // are printed in the order of completion, not of the workspace.
   await mapWithProgress(
-    mapAsCompleted,
     pathnames,
     options.jobs,
     describePathname,

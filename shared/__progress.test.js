@@ -2,7 +2,6 @@ const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 
 const { setColorsEnabled } = require("./__colors");
-const { mapAsCompleted, mapInOrder } = require("./__workspace");
 const {
   isProgressEnabled,
   formatRunning,
@@ -67,39 +66,50 @@ describe("formatRunning", () => {
 });
 
 describe("mapWithProgress", () => {
-  for (const map of [mapAsCompleted, mapInOrder]) {
-    it(`names the running items and leaves only results (${map.name})`, async () => {
-      const stream = createStream();
-      let during;
-      await mapWithProgress(
-        map,
-        ["/w/slow", "/w/fast"],
-        2,
-        async (item) => {
-          await delay(item === "/w/slow" ? 40 : 5);
-          return item;
-        },
-        (item) => {
-          during ??= stream.output;
-          stream.write(`done ${item}\n`);
-        },
-        { stream, env: {} },
-      );
-      assert.match(during, /slow 0s/);
-      assert.match(during, /fast 0s/);
-      const expected = ["done /w/fast", "done /w/slow"];
-      assert.deepEqual(
-        renderScreen(stream.output),
-        map === mapInOrder ? expected.reverse() : expected,
-      );
-    });
-  }
-
-  it("draws no more lines than the terminal has", async () => {
-    const stream = createStream({ rows: 3 });
+  it("names the running items and leaves only sorted results", async () => {
+    const stream = createStream();
     let during;
     await mapWithProgress(
-      mapAsCompleted,
+      ["/w/slow", "/w/fast"],
+      2,
+      async (item) => {
+        await delay(item === "/w/slow" ? 60 : 5);
+        if (item === "/w/slow") during = stream.output;
+        return item;
+      },
+      (item) => stream.write(`done ${item}\n`),
+      { stream, env: {} },
+    );
+    assert.match(during, /slow 0s/);
+    assert.match(during, /fast 0s/);
+    assert.deepEqual(renderScreen(stream.output), [
+      "done /w/slow",
+      "done /w/fast",
+    ]);
+  });
+
+  it("counts the finished items that wait for an earlier one", async () => {
+    const stream = createStream();
+    let during;
+    await mapWithProgress(
+      ["slow", "a", "b"],
+      3,
+      async (item) => {
+        await delay(item === "slow" ? 250 : 5);
+        if (item === "slow") during = renderScreen(stream.output);
+      },
+      () => {},
+      { stream, env: {} },
+    );
+    assert.equal(during.length, 2);
+    assert.match(during[0], /slow 0s/);
+    assert.match(during[1], /2 done/);
+  });
+
+  it("draws no more lines than the terminal has", async () => {
+    const stream = createStream({ rows: 4 });
+    let during;
+    await mapWithProgress(
       ["a", "b", "c", "d"],
       4,
       async () => {
@@ -116,7 +126,6 @@ describe("mapWithProgress", () => {
     const stream = createStream({ isTTY: false });
     const errors = [];
     await mapWithProgress(
-      mapAsCompleted,
       ["a"],
       1,
       () => {

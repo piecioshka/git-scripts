@@ -4,7 +4,7 @@ const path = require("node:path");
 const process = require("node:process");
 const { isGitWorkingTree } = require("../shared/__git");
 const { formatDate, runCommand, sortBy } = require("../shared/__shared");
-const { listWorkspace, mapInOrder } = require("../shared/__workspace");
+const { listWorkspace } = require("../shared/__workspace");
 const { mapWithProgress } = require("../shared/__progress");
 const {
   COMMON_OPTIONS,
@@ -73,7 +73,6 @@ async function main() {
   // The years need every repository, so only the progress is shown
   // before the end; the errors still come in the order of the workspace.
   await mapWithProgress(
-    mapInOrder,
     pathnames,
     options.jobs,
     describeRepository,
