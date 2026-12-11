@@ -10,6 +10,10 @@ const {
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function waitFor(condition) {
+  while (!condition()) await delay(1);
+}
+
 function createStream(options = {}) {
   const stream = { isTTY: true, columns: 80, rows: 24, output: "", ...options };
   stream.write = (text) => (stream.output += text);
@@ -69,19 +73,28 @@ describe("mapWithProgress", () => {
   it("names the running items and leaves only sorted results", async () => {
     const stream = createStream();
     let during;
+    let markFastDone;
+    const fastDone = new Promise((resolve) => (markFastDone = resolve));
     await mapWithProgress(
       ["/w/slow", "/w/fast"],
       2,
       async (item) => {
-        await delay(item === "/w/slow" ? 60 : 5);
-        if (item === "/w/slow") during = stream.output;
+        // No fixed delays: on a busy machine a short timer can fire before
+        // the first draw, and the fast item would never be on the screen.
+        if (item === "/w/fast") {
+          await waitFor(() => stream.output.includes("fast"));
+          markFastDone();
+        } else {
+          await fastDone;
+          during = stream.output;
+        }
         return item;
       },
       (item) => stream.write(`done ${item}\n`),
       { stream, env: {} },
     );
-    assert.match(during, /slow 0s/);
-    assert.match(during, /fast 0s/);
+    assert.match(during, /slow \d+s/);
+    assert.match(during, /fast \d+s/);
     assert.deepEqual(renderScreen(stream.output), [
       "done /w/slow",
       "done /w/fast",
